@@ -100,7 +100,13 @@ import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import "./App.css";
 
-const socket = io("http://localhost:5000");
+const BACKEND_URL = "https://shoket.onrender.com";
+console.log("Connecting to:", BACKEND_URL);
+const socket = io(BACKEND_URL, {
+  transports: ['websocket', 'polling'],
+  reconnectionAttempts: 5,
+  reconnectionDelay: 1000,
+});
 
 const CONTACTS = [
   { id: 1, name: "Rahul Kumar", status: "Online", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Rahul" },
@@ -113,7 +119,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState([]);
   const [selectedContact, setSelectedContact] = useState(CONTACTS[0]);
-  const messagesEndRef = useRef(null);
+  const [isConnected, setIsConnected] = useState(socket.connected);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -124,36 +130,57 @@ function App() {
   }, [chat]);
 
   useEffect(() => {
-    socket.on("connect", () => {
-      console.log("Connected to server");
-    });
+    function onConnect() {
+      setIsConnected(true);
+      console.log("Connected to server:", socket.id);
+    }
 
-    socket.on("connect_error", (err) => {
+    function onDisconnect() {
+      setIsConnected(false);
+      console.log("Disconnected from server");
+    }
+
+    function onConnectError(err) {
       console.error("Connection Error:", err.message);
-    });
+      setIsConnected(false);
+    }
 
-    socket.on("receive_message", (data) => {
+    function onReceiveMessage(data) {
+      console.log("Received message from server:", data);
       setChat((prev) => [...prev, data]);
-    });
+    }
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("connect_error", onConnectError);
+    socket.on("receive_message", onReceiveMessage);
 
     return () => {
-      socket.off("connect");
-      socket.off("connect_error");
-      socket.off("receive_message");
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("connect_error", onConnectError);
+      socket.off("receive_message", onReceiveMessage);
     };
   }, []);
 
 
   const sendMessage = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    
     if (!message.trim()) return;
+    if (!socket.connected) {
+      alert("Still connecting to server... please wait.");
+      return;
+    }
 
     const msgData = {
       text: message,
       sender: "Me",
       contactId: selectedContact.id,
+      timestamp: new Date().toISOString()
     };
 
+    console.log("Sending message:", msgData);
     socket.emit("send_message", msgData);
     setMessage("");
   };
@@ -189,7 +216,9 @@ function App() {
             <img src={selectedContact.avatar} alt={selectedContact.name} className="avatar" />
             <div>
               <h3>{selectedContact.name}</h3>
-              <span className="status-indicator online">Online</span>
+              <span className={`status-indicator ${isConnected ? 'online' : 'offline'}`}>
+                {isConnected ? 'Online' : 'Connecting...'}
+              </span>
             </div>
           </div>
         </div>

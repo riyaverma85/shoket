@@ -24,9 +24,10 @@ const server = http.createServer(app);
 // Socket.io initialization
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: "*", // Allowing all for now to fix connection issues
     methods: ["GET", "POST"],
   },
+  transports: ['websocket', 'polling']
 });
 
 io.on("connection", (socket) => {
@@ -48,6 +49,17 @@ io.on("connection", (socket) => {
     
     console.log(`📩 Message from ${socket.id}: ${data.text}`);
     io.emit("receive_message", messageData);
+
+    // Simple Auto-Reply Bot for testing
+    setTimeout(() => {
+      const botReply = {
+        id: Date.now() + Math.random(),
+        text: `Bot: Hello! I received your message: "${data.text}"`,
+        senderId: "SERVER_BOT",
+        timestamp: new Date().toISOString(),
+      };
+      socket.emit("receive_message", botReply); // Send only to the sender for demo
+    }, 1000);
   });
 
   socket.on("disconnect", () => {
@@ -64,6 +76,5 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log("\n-------------------------------------------");
   console.log(`Server is running on port ${PORT}`);
-  console.log(`Local URL: http://localhost:${PORT}`);
   console.log("-------------------------------------------\n");
 });
