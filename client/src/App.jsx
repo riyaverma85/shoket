@@ -2,7 +2,7 @@
 // import { io } from "socket.io-client";
 
 // // connect to backend server
-// const socket = io("http://localhost:7654");
+// const socket = io("https://shoket.onrender.com");
 
 // const App = () => {
 //   const [message, setMessage] = useState("");
