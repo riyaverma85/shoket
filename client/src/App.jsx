@@ -1,101 +1,3 @@
-// import { useState } from "react";
-// import { io } from "socket.io-client";
-
-// // connect to backend server
-// const socket = io("https://shoket.onrender.com");
-
-// const App = () => {
-//   const [message, setMessage] = useState("");
-
-//   const sendMessage = () => {
-//     socket.emit("send_message", { message });
-//     setMessage("");
-//   };
-
-//   return (
-//     <div>
-//       <h1>Welcome to the App!</h1>
-
-//       <input
-//         type="text"
-//         value={message}
-//         onChange={(e) => setMessage(e.target.value)}
-//         placeholder="Enter message"
-//       />
-
-//       <button onClick={sendMessage}>Send</button>
-//       <hr>{chat.map((msg, ) => (
-//         <p >{msg.message}</p>
-//       ))}</hr>
-//     </div>
-//   );
-// };
-
-// export default App;
-
-
-// ================= FRONTEND (App.jsx) =================
-
-// import { useState, useEffect } from "react";
-// import { io } from "socket.io-client";
-
-// // connect backend
-// const socket = io("http://localhost:8000");
-
-// const App = () => {
-//   const [message, setMessage] = useState("");
-//   const [chat, setChat] = useState([]);
-
-//   // receive messages
-//   useEffect(() => {
-//     socket.on("receive_message", (data) => {
-//       setChat((prev) => [...prev, data]);
-//     });
-
-//     return () => {
-//       socket.off("receive_message");
-//     };
-//   }, []);
-
-//   // send message
-//   const sendMessage = () => {
-//     if (message.trim() === "") return;
-
-//     const msgData = {
-//       message: message,
-//     };
-
-//     socket.emit("send_message", msgData);
-
-//     setMessage("");
-//   };
-
-//   return (
-//     <div style={{ padding: "20px" }}>
-//       <h1>Socket Chat App</h1>
-
-//       <input
-//         type="text"
-//         placeholder="Enter message"
-//         value={message}
-//         onChange={(e) => setMessage(e.target.value)}
-//       />
-
-//       <button onClick={sendMessage}>Send</button>
-
-//       <hr />
-
-//       {chat.map((msg, index) => (
-//         <p key={index}>{msg.message}</p>
-//       ))}
-//     </div>
-//   );
-// };
-
-// export default App;
-
-
-
 import { useState, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 import "./App.css";
@@ -120,6 +22,7 @@ function App() {
   const [chat, setChat] = useState([]);
   const [selectedContact, setSelectedContact] = useState(CONTACTS[0]);
   const [isConnected, setIsConnected] = useState(socket.connected);
+  const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
